@@ -27,11 +27,10 @@ L'utilisateur a voulu mettre à disposition de tous ce dataset utilisé dans un 
 Chaque ligne représente une personne assurée avec ses caractéristiques personnelles (âge, sexe, région), ses données de santé (BMI, nb enfants, fumeur) et les charges médicales.
 
 * **Combien d'instances contient le dataset ?**  
-1 338 individus au total. P
+1 338 individus au total.
 
 * **Le dataset est-il un échantillon d'un ensemble plus large ?**  
-Il reprend les données du jeu de données de kaggle avec les différentes améliorations qui ont pu etre réalisées
-
+Il reprend les données du jeu de données de kaggle avec les différentes améliorations qui ont pu etre réalisées.
 
 * **Quelles sont les caractéristiques (features) de chaque instance ?**  
   - `age` : Int - Age en années 
@@ -139,7 +138,8 @@ Utiliser pour déterminer les frais médicaux, le dataset est bien trop petit po
 Age entre 18 et 64 ans : exclut seniors > 64 ans 
 Région USA : distributions d'âge, santé et charges non transposables
 Biais logique lié à l'age, plus une personne est agée plus les frais sont élevés
-
+BMI moyenne de 30 qui correspond à obésité, on est donc sur une population peu saine comparé à la norme.
+Les charges sont tres asymétriques rapport 7:1 entre le max et mediane
 ---
 
 ## 6. Distribution et Accès (Distribution)
@@ -150,52 +150,44 @@ Public. Dataset anonymisé librement disponible sur Kaggle sans restriction d'ac
 * **Comment et par qui le dataset peut-il être obtenu ?**  
 Téléchargement direct depuis Kaggle : https://www.kaggle.com/datasets/mirichoi0218/insurance  
 Accès ouvert à tous (compte Kaggle optionnel). Pas de formulaire d'accès restreint.
+Dataset amélioré disponible sur github : https://github.com/nicolas29200/brief7/data
 
 * **Sous quelle licence ou quelles conditions d'utilisation est-il distribué ?**  
-  CC0 1.0 Universal (Public Domain Dedication). Libre d'usage commercial et académique.
+Libre d'usage commercial et académique.
 
 * **Y a-t-il des restrictions d'exportation ou de localisation des données ?**  
-  Non. Dataset public, pas de restriction de localisation ou de juridiction.
+Non.
 
 * **Date de première mise à disposition et version actuelle :**  
-  Publié sur Kaggle vers 2017-2018 (estimation). Version courante stable depuis plusieurs années (pas de mises à jour régulières documentées).
+Publié sur Kaggle le 21/02/2018. Version courante stable depuis plusieurs années
+Le dataset amélioré  a été mis a dispostion sur github le 08/12/2026
 
 ---
 
 ## 7. Maintenance et Gouvernance (Maintenance)
 
 * **Qui est responsable de la maintenance du dataset ?**  
-  Miri Choi (@mirichoi0218) sur Kaggle. Pas de support technique formalisé ni SLA défini.
+Miri Choi sur Kaggle. nicolas29200 sur github
 
 * **Le dataset sera-t-il mis à jour ? Si oui, à quelle fréquence et comment ?**  
-  Pas de mises à jour planifiées. Dataset figé depuis publication. Peu probable qu'il soit re-collecté ou enrichi (données historiques statiques).
+Non
 
 * **Comment les utilisateurs peuvent-ils signaler des erreurs ou des biais constatés ?**  
-  Via la section "Discussion" de Kaggle ou commentaires. Pas de système de tickets formalisé. Réactivité limitée.
+Via la section "Discussion" de Kaggle . Pour le dataset amélioré, via les issues Git
 
 * **Quelle est la politique en cas de demande d'effacement ou de rectification (droit à l'oubli RGPD) ?**  
-  Pas de processus documenté. Dataset anonymisé et public ; demandes d'oubli peu applicables. Contact Kaggle/éditeur si GDPR concern.
+Non concerné
 
 * **Politique d'obsolescence (Sunset / Deprecation policy) :**  
-  Pas de politique déclarée. Dataset archivé mais toujours accessible. Risque de **data drift** élevé (données ~5+ ans) si utilisé pour décisions actuelles.
-
+Non conerné
 ---
 
 ## 8. Synthèse des Contrôles d'Équité & Conformité (Fairness & Compliance Checklist)
 
 | Contrôle | Statut (Oui / Non / Partiel) | Détails / Mesures d'atténuation |
 | :--- | :---: | :--- |
-| **Variables sensibles identifiées** | ✅ Oui | Variables sensibles : `age`, `sex`, `region` (et implicitement données de santé via `smoker`, `bmi`) |
-| **Variables proxies auditées** | ✅ Oui | Corrélation forte entre `age` et `smoker`/`bmi`/`children`. Variables proxies agissent comme relais du biais d'âge |
-| **Audit des disparités de sous-groupes (DIR, $\Delta_{DP}$, $\Delta_{EO}$)** | ✅ Oui | Audit complet réalisé : DIR age jeunes=0.36 (FAIL), age seniors=6.12 (FAIL), sex=0.95 ✅, region=0.99 ✅. Δ_EO élevé pour âge (~0.60) |
-| **Fairness through Unawareness testé** | ✅ Oui | Modèle BLIND (sans colonnes sensibles) : échoue à éliminer biais. Region passe de 0.99 à 1.32, age jeunes de 0.36 à 1.64. **Approche naïve inefficace** |
-| **Représentativité par classe cible** | ⚠️ Partiel | Charges fortement asymétriques. Distribution multi-modale (fumeurs vs non-fumeurs). Pas d'équilibre de classe documenté |
-| **Conformité RGPD & AI Act (Système à haut risque)** | ⚠️ Partiel | Variables sensibles présentes → DPIA requise si déploiement opérationnel. Tracabilité code ✅, audit fairness ✅. Recours humain ? Droit à l'explication ? À documenter |
-
-### **Recommandations finales pour usage éthique et conforme :**
-
-1. **Ne PAS utiliser seul** pour décisions automatisées sur charges/assurance sans audit et recours humain
-2. **Documenter les biais d'âge** : lié à réalité économique (seniors charges ↑) mais risque discrimination implicite
-3. **Envisager débiasing** : adversarial training, reweighting, fairness constraints plutôt que suppression naïve
-4. **Mettre à jour régulièrement** : dataset ~5+ ans, risque data drift. Re-collecter données récentes si déploiement
-5. **Transparence** : informer utilisateurs finaux des limites d'âge [18-64] et marché géographique USA seulement
+| **Variables sensibles identifiées** | Oui | Variables sensibles : `age`, `sex`, `region` (et implicitement données de santé via `smoker`, `bmi`) |
+| **Variables proxies auditées** | Oui | Ps de corrélation évidente pendant l'étude de proxy mais il y a un lien entre age smoker children et bmi dont on s'en est rendu compte lors de l'analyse fairness |
+| **Audit des disparités de sous-groupes (DIR, $\Delta_{DP}$, $\Delta_{EO}$)** | Oui | Audit complet réalisé : DIR age jeunes=0.36 , age seniors=6.12 , sex=0.95 , region=0.99 . Δ_EO élevé pour âge (~0.60) . Il est tout à fait logique que l'age soit très lié avec les frais médicaux|
+| **Représentativité par classe cible** | Partiel | Charges fortement asymétriques.  |
+| **Conformité RGPD & AI Act (Système à haut risque)** | Partiel |  Tracabilité code, audit fairness.  |
